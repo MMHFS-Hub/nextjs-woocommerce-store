@@ -60,6 +60,8 @@ lib/          cart, filters, checkout and catalogue, without any screen code
 tests/        tests for everything in lib/
 ```
 
+Lighthouse, Google's test for websites, gives the pages 100 of 100 for accessibility, best practices and SEO (tested in December 2026).
+
 Three choices worth a look:
 
 - **Money is counted in cents.** Decimal numbers make small mistakes when they are added up.

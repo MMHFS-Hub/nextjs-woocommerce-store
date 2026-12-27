@@ -13,6 +13,7 @@ export const metadata: Metadata = {
   },
   description:
     "Demo online store built with Next.js and TypeScript: filters, product pages, cart and checkout.",
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({
