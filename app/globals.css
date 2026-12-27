@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-leaf: #34411f;
+  --color-leaf-dark: #232d13;
+  --color-ink: #1a1e15;
+  --color-muted: #62685a;
+  --color-line: #dbdcd4;
+  --color-clay: #cdc7bb;
+  --color-rust: #a03f1b;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: #fff;
+    color: var(--color-ink);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3,
+  .brand {
+    font-stretch: 114%;
+    font-weight: 620;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-leaf);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 82rem;
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
+}
+
+@utility button {
+  display: inline-flex;
+  min-height: 3.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.375rem;
+  background: var(--color-leaf);
+  padding-inline: 1.75rem;
+  color: #fff;
+  font-weight: 560;
+  transition: background-color 150ms;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-leaf-dark);
+  }
+
+  &:disabled {
+    background: var(--color-clay);
+    color: var(--color-ink);
+    cursor: not-allowed;
+  }
+}
+
+@utility field {
+  width: 100%;
+  min-height: 3rem;
+  border: 1px solid #8d9284;
+  border-radius: 0.375rem;
+  background: #fff;
+  padding-inline: 0.875rem;
+
+  &[aria-invalid="true"] {
+    border-color: var(--color-rust);
+  }
+}
