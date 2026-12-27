@@ -1,12 +1,13 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, ViewTransition } from "react";
 import { updateCart } from "@/lib/browser-store";
 import { FREE_DELIVERY_FROM } from "@/lib/cart";
 import { formatMoney } from "@/lib/money";
+import { wheelLink } from "@/lib/pot/own";
 import type { Product } from "@/lib/types";
+import { PotView } from "./pot/pot-view";
 import { Quantity } from "./quantity";
 
 export function ProductView({ product }: { product: Product }) {
@@ -25,19 +26,17 @@ export function ProductView({ product }: { product: Product }) {
   }
 
   return (
-    <div className="mt-5 grid items-start gap-10 md:grid-cols-[1.15fr_1fr] lg:gap-20">
-      <Image
-        key={colour.id}
-        src={colour.image}
-        alt={`${product.name} in ${colour.name.toLowerCase()}`}
-        width={880}
-        height={880}
-        priority
-        className="aspect-square w-full bg-clay object-cover"
-      />
+    <div className="mt-5 grid items-start gap-10 md:grid-cols-[1.25fr_1fr] lg:gap-20">
+      <ViewTransition name={`piece-${product.slug}`}>
+        <PotView
+          image={colour.image}
+          alt={`${product.name} in ${colour.name.toLowerCase()}`}
+          pieces={colour.pieces}
+        />
+      </ViewTransition>
 
       <div className="md:pt-6">
-        <h1 className="text-[clamp(2.25rem,4.2vw,3.5rem)]">{product.name}</h1>
+        <h1 className="text-[clamp(2.25rem,4.4vw,4rem)]">{product.name}</h1>
         <p className="mt-4 text-2xl">{formatMoney(product.price)}</p>
         <p className="mt-5 max-w-md text-lg">{product.summary}</p>
 
@@ -105,6 +104,17 @@ export function ProductView({ product }: { product: Product }) {
 
         {product.lowStock && (
           <p className="font-medium text-rust">Only {product.lowStock} left</p>
+        )}
+
+        {colour.pieces?.length === 1 && (
+          <p>
+            <Link
+              href={wheelLink(colour.pieces[0].pot)}
+              className="underline underline-offset-4 hover:no-underline"
+            >
+              Change this shape on the wheel
+            </Link>
+          </p>
         )}
 
         <ul className="mt-6 divide-y divide-line border-y border-line">

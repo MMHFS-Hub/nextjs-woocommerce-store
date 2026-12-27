@@ -1,6 +1,6 @@
 {
   "name": "nextjs-woocommerce-store",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -13,13 +13,15 @@
     "@fontsource-variable/mona-sans": "^6.0.0",
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22.20.8",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.188.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "prettier": "^3.10.3",
@@ -27,7 +29,7 @@
     "typescript": "^5",
     "vitest": "^5.1.2"
   },
-  "description": "Online store demo with Next.js and TypeScript. Can show WooCommerce products.",
+  "description": "Online store with live 3D pieces and a potter's wheel: customers shape, glaze and order their own. Next.js, three.js, WooCommerce.",
   "author": "Muhammad Hammad",
   "license": "MIT"
 }

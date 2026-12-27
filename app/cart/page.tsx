@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Cart" };
 
 export default async function CartPage() {
   return (
-    <div className="page pt-8">
+    <div className="page pt-8 pb-28">
       <h1 className="text-4xl lg:text-5xl">Your cart</h1>
       <CartView products={await getProducts()} />
     </div>

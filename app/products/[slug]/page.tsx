@@ -31,7 +31,7 @@ export default async function ProductPage({ params }: Props) {
   const others = products.filter((item) => item.slug !== slug).slice(0, 3);
 
   return (
-    <div className="page pt-4">
+    <div className="page pt-4 pb-28">
       <Link
         href="/#collection"
         className="text-muted underline-offset-4 hover:underline"

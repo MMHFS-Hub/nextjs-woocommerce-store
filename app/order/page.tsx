@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "Order placed" };
 
 export default function OrderPage() {
   return (
-    <div className="page pt-8">
+    <div className="page pt-8 pb-28">
       <OrderView />
     </div>
   );

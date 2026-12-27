@@ -1,9 +1,16 @@
 import "@fontsource-variable/mona-sans/wdth.css";
 import "./globals.css";
 
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+
+const urdu = localFont({
+  src: "./fonts/mitti.woff2",
+  variable: "--urdu",
+  display: "block",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://mmhfs-hub.github.io"),
@@ -12,15 +19,17 @@ export const metadata: Metadata = {
     template: "%s | Mitti",
   },
   description:
-    "Demo online store built with Next.js and TypeScript: filters, product pages, cart and checkout.",
+    "Stoneware in 3D. Turn every piece, or shape your own on a potter's wheel, glaze it and order it. A demo store built with Next.js.",
   twitter: { card: "summary_large_image" },
 };
+
+export const viewport: Viewport = { themeColor: "#dbd5cc" };
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={urdu.variable}>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#content"

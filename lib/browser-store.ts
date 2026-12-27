@@ -7,6 +7,7 @@ import {
   type CartAction,
   type DetailedLine,
 } from "./cart";
+import { OWN } from "./pot/own";
 
 const CART_KEY = "mitti-cart";
 const ORDER_KEY = "mitti-order";
@@ -71,7 +72,17 @@ export type Order = {
   name: string;
   email: string;
   total: number;
-  lines: { name: string; colour: string; quantity: number; total: number }[];
+  lines: OrderLine[];
+};
+
+export type OrderLine = {
+  name: string;
+  colour: string;
+  image: string;
+  quantity: number;
+  total: number;
+  /** The design of a piece that the customer made on the wheel. */
+  design?: string;
 };
 
 export function saveOrder(order: Omit<Order, "lines">, lines: DetailedLine[]) {
@@ -80,6 +91,8 @@ export function saveOrder(order: Omit<Order, "lines">, lines: DetailedLine[]) {
     lines: lines.map((line) => ({
       name: line.product.name,
       colour: line.colour.name,
+      image: line.colour.image,
+      design: line.slug === OWN ? line.colourId : undefined,
       quantity: line.quantity,
       total: line.total,
     })),

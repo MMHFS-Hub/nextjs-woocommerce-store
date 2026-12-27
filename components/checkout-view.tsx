@@ -113,7 +113,7 @@ export function CheckoutView({ products }: { products: Product[] }) {
         })}
       </form>
 
-      <OrderSummary totals={totals}>
+      <OrderSummary totals={totals} lines={detailed}>
         <button type="submit" form="checkout" className="button mt-6 w-full">
           Place demo order
         </button>

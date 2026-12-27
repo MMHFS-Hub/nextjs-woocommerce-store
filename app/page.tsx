@@ -1,65 +1,99 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Collection } from "@/components/collection";
+import { Hero } from "@/components/pot/hero";
 import { asset } from "@/lib/asset";
 import { getProducts } from "@/lib/catalog";
+
+const STAGES = [
+  {
+    image: "clay",
+    alt: "A pot of wet clay on a potter's wheel",
+    title: "Shape",
+    text: "Press the wall in or out, pull the rim up. The clay behaves like clay.",
+  },
+  {
+    image: "glaze",
+    alt: "The same pot, covered in two pale glazes",
+    title: "Glaze",
+    text: "Eight glazes, and a second dip as deep as you like.",
+  },
+  {
+    image: "fire",
+    alt: "The pot glowing orange in the dark kiln",
+    title: "Fire",
+    text: "At 1,240 °C the powder melts into glass and shows its colour.",
+  },
+  {
+    image: "yours",
+    alt: "The finished pot, blue-green and white, with a glossy surface",
+    title: "Yours",
+    text: "Turn it round, see its size and price, and put it in the cart.",
+  },
+] as const;
 
 export default async function HomePage() {
   const products = await getProducts();
 
   return (
     <>
-      {/* On very wide screens the picture stays at the right and fades out. */}
-      <section className="relative bg-linear-to-b from-[#c3bdab] from-60% to-[#d2cbbe] to-80%">
-        <Image
-          src={asset("/scenes/shelf.webp")}
-          alt="Stoneware bowls, a mug and vases in white, green and rust on a pale table"
-          width={2000}
-          height={950}
-          priority
-          className="h-[22rem] w-full object-cover object-right sm:h-[28rem] lg:h-[min(47.5vw,40rem)] 2xl:ml-auto 2xl:w-auto 2xl:mask-l-from-70%"
-        />
-        <div className="page inset-0 flex items-center bg-white pt-10 lg:absolute lg:bg-transparent lg:pt-0">
-          <div className="max-w-xl lg:max-w-[36vw]">
-            <h1 className="text-[clamp(2.5rem,5.4vw,4.75rem)]">
-              Stoneware for everyday tables
-            </h1>
-            <p className="mt-5 max-w-sm text-lg lg:max-w-[min(26vw,24rem)]">
-              Six pieces in earthy glazes, made to be used every day and washed
-              in the dishwasher.
-            </p>
-            <a href="#collection" className="button mt-8">
-              See the collection
-            </a>
-          </div>
-        </div>
-      </section>
+      <Hero>
+        <h1 className="text-[clamp(2.75rem,6.6vw,6.5rem)] lg:max-w-[6.6em]">
+          Stoneware for everyday tables
+        </h1>
+      </Hero>
 
       <Collection products={products} />
 
-      <section
-        id="care"
-        className="page mt-24 grid scroll-mt-8 items-center gap-10 md:grid-cols-2 lg:gap-16"
-      >
+      <section className="page mt-28" aria-labelledby="own">
+        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+          <h2 id="own" className="max-w-2xl text-4xl lg:text-6xl">
+            Or make one that nobody else has
+          </h2>
+          <Link href="/wheel/" className="button">
+            Go to the wheel
+          </Link>
+        </div>
+        <ol className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-x-6">
+          {STAGES.map(({ image, alt, title, text }) => (
+            <li key={image}>
+              <Image
+                src={asset(`/scenes/${image}.webp`)}
+                alt={alt}
+                width={880}
+                height={1080}
+                className="w-full bg-wall"
+              />
+              <h3 className="mt-4 text-xl">{title}</h3>
+              <p className="mt-1.5 max-w-xs text-muted">{text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="care" className="mt-28 scroll-mt-8 bg-wall">
         <Image
           src={asset("/scenes/table.webp")}
-          alt="Stacked bowls, a rust mug, a cup and two vases"
-          width={1500}
-          height={900}
-          className="w-full"
+          alt="A jar, two vases, a bowl and a mug on a pale table"
+          width={1600}
+          height={960}
+          className="max-h-[42rem] w-full object-cover object-[50%_60%]"
         />
-        <div>
-          <h2 className="text-4xl lg:text-5xl">Made to be used</h2>
-          <dl className="mt-8 divide-y divide-line border-y border-line">
-            <Care title="Dishwasher">
-              Yes, every piece. The glaze does not fade.
-            </Care>
-            <Care title="Microwave and oven">
-              Yes, up to 220 °C. Let the piece warm up with the oven.
-            </Care>
-            <Care title="Marks from cutlery">
-              Rub them with baking soda and a wet cloth.
-            </Care>
-          </dl>
+        <div className="bg-white">
+          <div className="page grid gap-10 py-20 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+            <h2 className="text-4xl lg:text-6xl">Made to be used</h2>
+            <dl className="divide-y divide-line border-y border-line">
+              <Care title="Dishwasher">
+                Yes, every piece. The glaze does not fade.
+              </Care>
+              <Care title="Microwave and oven">
+                Yes, up to 220 °C. Let the piece warm up with the oven.
+              </Care>
+              <Care title="Marks from cutlery">
+                Rub them with baking soda and a wet cloth.
+              </Care>
+            </dl>
+          </div>
         </div>
       </section>
     </>
@@ -68,7 +102,7 @@ export default async function HomePage() {
 
 function Care({ title, children }: { title: string; children: string }) {
   return (
-    <div className="grid gap-1 py-5 sm:grid-cols-[11rem_1fr] sm:gap-6">
+    <div className="grid gap-1 py-5 sm:grid-cols-[13rem_1fr] sm:gap-6">
       <dt className="font-semibold">{title}</dt>
       <dd className="text-muted">{children}</dd>
     </div>

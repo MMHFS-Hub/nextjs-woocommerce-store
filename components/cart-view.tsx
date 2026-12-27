@@ -1,12 +1,13 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { updateCart, useCart } from "@/lib/browser-store";
 import { cartTotals, detailLines } from "@/lib/cart";
 import { formatMoney } from "@/lib/money";
+import { OWN, wheelLink } from "@/lib/pot/own";
 import type { Product } from "@/lib/types";
 import { EmptyCart } from "./empty-cart";
+import { LinePicture } from "./line-picture";
 import { OrderSummary } from "./order-summary";
 import { Quantity } from "./quantity";
 
@@ -23,23 +24,23 @@ export function CartView({ products }: { products: Product[] }) {
         {detailed.map((line) => {
           const name = `${line.product.name} in ${line.colour.name.toLowerCase()}`;
           const target = { slug: line.slug, colourId: line.colourId };
+          const own =
+            line.slug === OWN ? line.colour.pieces?.[0].pot : undefined;
 
           return (
             <li
               key={`${line.slug}-${line.colourId}`}
               className="grid grid-cols-[6rem_1fr] gap-x-5 gap-y-4 py-6 sm:grid-cols-[8rem_1fr_auto]"
             >
-              <Image
-                src={line.colour.image}
-                alt={name}
-                width={256}
-                height={256}
-                className="aspect-square w-full bg-clay object-cover"
-              />
+              <LinePicture name={name} image={line.colour.image} own={own} />
 
               <div>
                 <Link
-                  href={`/products/${line.slug}/`}
+                  href={
+                    own
+                      ? `${wheelLink(own)}&step=yours`
+                      : `/products/${line.slug}/`
+                  }
                   className="text-lg font-semibold hover:underline"
                 >
                   {line.product.name}

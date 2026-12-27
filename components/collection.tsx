@@ -1,6 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { startTransition, useMemo, useState, ViewTransition } from "react";
+import { asset } from "@/lib/asset";
 import {
   categoriesOf,
   filterProducts,
@@ -18,21 +21,29 @@ const SORTS: { value: Sort; label: string }[] = [
   { value: "name", label: "Name" },
 ];
 
+/** The last tile fills whatever is left of its row. */
+const REST = ["lg:col-span-3", "lg:col-span-2", "lg:col-span-1"];
+
 export function Collection({ products }: { products: Product[] }) {
+  // The controls answer at once, the pieces follow and glide to their new places.
   const [filter, setFilter] = useState<Filter>(NO_FILTER);
+  const [shown, setShown] = useState<Filter>(NO_FILTER);
   const visible = useMemo(
-    () => filterProducts(products, filter),
-    [products, filter],
+    () => filterProducts(products, shown),
+    [products, shown],
   );
 
-  const change = (part: Partial<Filter>) =>
-    setFilter((current) => ({ ...current, ...part }));
+  const change = (part: Partial<Filter>) => {
+    const next = { ...filter, ...part };
+    setFilter(next);
+    startTransition(() => setShown(next));
+  };
 
   return (
-    <section id="collection" className="page mt-20 scroll-mt-8">
-      <h2 className="text-4xl lg:text-5xl">The collection</h2>
+    <section id="collection" className="page mt-24 scroll-mt-8">
+      <h2 className="text-4xl lg:text-6xl">The collection</h2>
 
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+      <div className="mt-9 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
         <div role="group" aria-label="Type" className="flex flex-wrap gap-2">
           {[null, ...categoriesOf(products)].map((category) => (
             <button
@@ -51,7 +62,7 @@ export function Collection({ products }: { products: Product[] }) {
           <input
             type="search"
             aria-label="Search the collection"
-            placeholder="Search, for example olive"
+            placeholder="Search, for example ink"
             value={filter.query}
             onChange={(event) => change({ query: event.target.value })}
             className="field basis-full sm:w-64 sm:basis-auto"
@@ -76,23 +87,54 @@ export function Collection({ products }: { products: Product[] }) {
       </p>
 
       {visible.length > 0 ? (
-        <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-14">
-          {visible.map((product) => (
-            <li key={product.slug}>
-              <ProductCard product={product} />
+        <div className="@container">
+          <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-14">
+            {visible.map((product) => (
+              <li key={product.slug}>
+                <ProductCard product={product} />
+              </li>
+            ))}
+            <li
+              className={`${visible.length % 2 ? "" : "col-span-2"} ${REST[visible.length % 3]}`}
+            >
+              <ViewTransition name="piece-own">
+                <Link href="/wheel/" className="group block">
+                  <div className="own-tile overflow-hidden bg-wall">
+                    <Image
+                      src={asset("/scenes/clay.webp")}
+                      alt="Wet clay on a potter's wheel"
+                      width={880}
+                      height={1080}
+                      className="size-full object-cover object-[50%_62%] transition-transform duration-700 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                  <h3 className="mt-4 text-lg underline-offset-4 group-hover:underline sm:text-xl">
+                    Your own piece
+                  </h3>
+                  <p className="mt-1 text-muted">
+                    Shape it on the wheel and pick the glaze.
+                  </p>
+                </Link>
+              </ViewTransition>
             </li>
-          ))}
-        </ul>
+          </ul>
+        </div>
       ) : (
         <div className="mt-4 border-y border-line py-16 text-center">
           <p className="text-xl font-semibold">No piece matches this search</p>
-          <button
-            type="button"
-            onClick={() => setFilter(NO_FILTER)}
-            className="mt-3 cursor-pointer underline underline-offset-4"
-          >
-            Show all pieces
-          </button>
+          <p className="mt-3">
+            <button
+              type="button"
+              onClick={() => change(NO_FILTER)}
+              className="cursor-pointer underline underline-offset-4"
+            >
+              Show all pieces
+            </button>{" "}
+            or{" "}
+            <Link href="/wheel/" className="underline underline-offset-4">
+              make your own
+            </Link>
+          </p>
         </div>
       )}
     </section>

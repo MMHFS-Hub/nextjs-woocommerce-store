@@ -1,8 +1,21 @@
+import type { Pot } from "./pot/pot";
+
+/** A pot and its place on the table, in millimetres from the middle. */
+export type Piece = {
+  pot: Pot;
+  at?: [x: number, z: number];
+  /** How high it stands, for pieces that are stacked. */
+  lift?: number;
+  turn?: number;
+};
+
 export type Colour = {
   id: string;
   name: string;
   hex: string;
   image: string;
+  /** What the 3D view shows. Products from WooCommerce only have pictures. */
+  pieces?: Piece[];
 };
 
 export type Product = {

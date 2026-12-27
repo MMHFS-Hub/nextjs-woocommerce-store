@@ -1,3 +1,4 @@
+import { OWN, ownProduct } from "./pot/own";
 import type { CartLine, Colour, Product } from "./types";
 
 export const MAX_QUANTITY = 10;
@@ -76,7 +77,10 @@ export function detailLines(
   products: Product[],
 ): DetailedLine[] {
   return lines.flatMap((line) => {
-    const product = products.find((item) => item.slug === line.slug);
+    const product =
+      line.slug === OWN
+        ? ownProduct(line.colourId)
+        : products.find((item) => item.slug === line.slug);
     const colour = product?.colours.find((item) => item.id === line.colourId);
 
     if (!product || !colour) return [];

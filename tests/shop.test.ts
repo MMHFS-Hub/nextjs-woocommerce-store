@@ -16,9 +16,8 @@ describe("filterProducts", () => {
   it("offers every category once", () => {
     expect(categoriesOf(sampleProducts)).toEqual([
       "Vases",
-      "Mugs",
-      "Bowls",
-      "Cups",
+      "Mugs and cups",
+      "Bowls and plates",
     ]);
   });
 
@@ -27,11 +26,12 @@ describe("filterProducts", () => {
       "Tall vase",
       "Moon jar",
       "Bottle vase",
+      "Planter",
     ]);
   });
 
   it("finds a piece by name and colour together", () => {
-    expect(names({ query: "  Vase OLIVE " })).toEqual([
+    expect(names({ query: "  Vase CHALK " })).toEqual([
       "Tall vase",
       "Bottle vase",
     ]);

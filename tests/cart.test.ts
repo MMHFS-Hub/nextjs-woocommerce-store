@@ -8,6 +8,10 @@ import {
   parseCart,
 } from "@/lib/cart";
 import { sampleProducts } from "@/lib/catalog/sample";
+import { encodePot } from "@/lib/pot/code";
+import { OWN } from "@/lib/pot/own";
+import { priceOf, type Pot } from "@/lib/pot/pot";
+import { SHAPES } from "@/lib/pot/shapes";
 import type { CartLine } from "@/lib/types";
 
 const mug = { slug: "large-mug", colourId: "olive" };
@@ -86,6 +90,25 @@ describe("cartTotals", () => {
 
   it("costs nothing when the cart is empty", () => {
     expect(totalsOf([]).total).toBe(0);
+  });
+
+  it("adds pieces that customers made themselves, each at its own price", () => {
+    const own: Pot = {
+      ...SHAPES.bowl,
+      radii: [...SHAPES.bowl.radii],
+      glaze: "sea",
+      dip: null,
+      handle: false,
+    };
+    const dipped: Pot = { ...own, dip: { glaze: "ink", depth: 0.5 } };
+
+    expect(
+      totalsOf([
+        { slug: OWN, colourId: encodePot(own), quantity: 1 },
+        { slug: OWN, colourId: encodePot(dipped), quantity: 2 },
+        { slug: OWN, colourId: "somebody-changed-this-text", quantity: 1 },
+      ]),
+    ).toMatchObject({ count: 3, subtotal: priceOf(own) + 2 * priceOf(dipped) });
   });
 
   it("leaves out pieces that are no longer in the shop", () => {
