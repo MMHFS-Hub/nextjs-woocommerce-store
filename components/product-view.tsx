@@ -103,7 +103,9 @@ export function ProductView({ product }: { product: Product }) {
         </p>
 
         {product.lowStock && (
-          <p className="font-medium text-rust">Only {product.lowStock} left</p>
+          <p className="mb-3 font-medium text-rust">
+            Only {product.lowStock} left
+          </p>
         )}
 
         {colour.pieces?.length === 1 && (
