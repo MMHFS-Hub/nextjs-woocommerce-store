@@ -15,6 +15,9 @@
 
 @layer base {
   html {
+    /* No strip of another colour above the header or below the footer. */
+    overscroll-behavior-y: none;
+    background: var(--color-wall);
     scroll-behavior: smooth;
   }
 
