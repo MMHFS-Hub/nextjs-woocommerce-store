@@ -26,7 +26,7 @@ const GOAL: Pot = { ...LUMP, ...SHAPES.vase, height: 214, handle: false };
 const STEPS = [
   { name: "Shape", text: "Press the wall in or out and pull the rim up." },
   { name: "Glaze", text: "Dip it in one glaze, or in two." },
-  { name: "Fire", text: "At 1,240 °C the powder melts into glass." },
+  { name: "Fire", text: "At 1,240\u00a0°C the powder melts into glass." },
 ];
 
 /** Wet clay on a turning wheel, in the middle of the page. It can be shaped right here. */

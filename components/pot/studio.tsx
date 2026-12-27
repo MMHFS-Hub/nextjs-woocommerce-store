@@ -406,7 +406,7 @@ export default function Studio() {
                 className="button flex-1"
                 onClick={() => go("yours")}
               >
-                Fire it at 1,240 °C
+                Fire it at 1,240&nbsp;°C
               </button>
             </div>
           </>

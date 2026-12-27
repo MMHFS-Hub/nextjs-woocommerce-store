@@ -11,7 +11,7 @@ export const CARE: Fact[] = [
   },
   {
     name: "Oven",
-    text: "Up to 220 °C. Let the piece warm up together with the oven.",
+    text: "Up to 220\u00a0°C. Let the piece warm up together with the oven.",
   },
   {
     name: "Cutlery marks",

@@ -181,7 +181,7 @@ export const sampleProducts: Product[] = [
     price: 34_00,
     summary: "Two cups without handles, for water, tea or a small dessert.",
     details: [
-      "9 cm high, each holds 260 ml",
+      "9 cm high, each holds 260\u00a0ml",
       "Safe in the dishwasher and microwave",
       "Two glazes in every set",
     ],
@@ -209,8 +209,8 @@ export const sampleProducts: Product[] = [
     price: 72_00,
     summary: "Three bowls that stack into the space of one.",
     details: [
-      "The largest is 17 cm wide and 7 cm high",
-      "Safe in the oven up to 220 °C",
+      "The largest is 17\u00a0cm wide and 7\u00a0cm high",
+      "Safe in the oven up to 220\u00a0°C",
       "Three matching glazes in every set",
     ],
     colours: withUse("bowls", [
@@ -277,7 +277,10 @@ export const sampleProducts: Product[] = [
     price: 69_00,
     summary:
       "Room for a plant that wants to grow, with a strong rim to lift it.",
-    details: ["Fits a pot of 15 cm", "Glazed inside, so the shelf stays dry"],
+    details: [
+      "Fits a pot of 15\u00a0cm",
+      "Glazed inside, so the shelf stays dry",
+    ],
     colours: withUse(
       "planter",
       single("planter", "planter", [
@@ -295,7 +298,7 @@ export const sampleProducts: Product[] = [
     price: 78_00,
     summary: "For a salad, a cake, or all the fruit of the week.",
     details: [
-      "Safe in the oven up to 220 °C",
+      "Safe in the oven up to 220\u00a0°C",
       "Goes from the oven straight to the table",
     ],
     colours: withUse(

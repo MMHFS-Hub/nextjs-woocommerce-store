@@ -17,8 +17,8 @@ export default async function HomePage() {
   return (
     <>
       <Hero>
-        Thrown on the wheel, dipped by hand and fired at 1,240 °C. Pick a glaze
-        and pour it over the whole table.
+        Thrown on the wheel, dipped by hand and fired at 1,240&nbsp;°C. Pick a
+        glaze and pour it over the whole table.
       </Hero>
 
       <section aria-labelledby="collection">

@@ -49,9 +49,9 @@ describe("a pot", () => {
       const widest = Math.max(...pots.map(widthOf));
       const fullest = Math.max(...pots.map(millilitres));
 
-      const high = text.match(/(\d+) cm high/)?.[1];
-      const wide = text.match(/(\d+) cm wide/)?.[1];
-      const holds = text.match(/holds (\d+) ml/i)?.[1];
+      const high = text.match(/(\d+)\scm high/)?.[1];
+      const wide = text.match(/(\d+)\scm wide/)?.[1];
+      const holds = text.match(/holds (\d+)\sml/i)?.[1];
       if (high) expect(Math.round(tallest / 10), name).toBe(Number(high));
       if (wide) expect(Math.round(widest / 10), name).toBe(Number(wide));
       if (holds) {

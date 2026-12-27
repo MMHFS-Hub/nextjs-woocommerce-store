@@ -23,7 +23,7 @@ export function holdsText(pot: Pot) {
   const ml = millilitres(pot);
   if (ml >= 1000)
     return `Holds ${(Math.round(ml / 100) / 10).toFixed(1)} litres`;
-  return `Holds ${Math.round(ml / 10) * 10} ml`;
+  return `Holds ${Math.round(ml / 10) * 10}\u00a0ml`;
 }
 
 export const weightText = (pot: Pot) =>
