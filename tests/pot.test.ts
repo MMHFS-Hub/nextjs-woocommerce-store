@@ -57,7 +57,10 @@ describe("a pot", () => {
       if (holds) {
         expect(Math.abs(fullest / Number(holds) - 1), name).toBeLessThan(0.05);
       }
-      expect(high ?? wide, `${name} has a size`).toBeDefined();
+      // The page works out the size of a single piece by itself. Sets write theirs.
+      if (pots.length > 1) {
+        expect(high ?? wide, `${name} has a size`).toBeDefined();
+      }
     }
   });
 

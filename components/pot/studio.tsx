@@ -1,9 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { asset } from "@/lib/asset";
 import { updateCart } from "@/lib/browser-store";
+import { edge } from "@/lib/edge";
+import { dip as dipShop } from "@/lib/glaze-store";
 import { formatMoney } from "@/lib/money";
+import { show } from "@/lib/panels";
 import { decodePot, encodePot } from "@/lib/pot/code";
 import type { GlazeId } from "@/lib/pot/glazes";
 import { glazeText, holdsText, OWN, sizeText, weightText } from "@/lib/pot/own";
@@ -83,6 +86,7 @@ export default function Studio() {
         if (gone || !canvas.current) return;
         made = new PotScene(canvas.current, {
           wheel: true,
+          plate: asset(`/scenes/plate-${latest.current.glaze}`),
           still: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
           onHand: moveRing,
           onTouch: () => {
@@ -107,8 +111,8 @@ export default function Studio() {
           { jump: true },
         );
         made.phase(begin.step === "yours" ? "fired" : "clay", { jump: true });
-        made.keepFree(0, 0.05, true);
-        made.start();
+        const { ready } = made;
+        void ready.then(() => !gone && made?.start());
       })
       .catch(() => setFailed(true));
     return () => {
@@ -117,6 +121,12 @@ export default function Studio() {
       made?.dispose();
     };
   }, [begin, moveRing]);
+
+  // The shop and the paper under the pot take on the glaze.
+  useEffect(() => {
+    dipShop(pot.glaze);
+    void scene.current?.setPlate(asset(`/scenes/plate-${pot.glaze}`));
+  }, [pot.glaze]);
 
   // The address always holds the piece, so a reload or a shared link brings it back.
   useEffect(() => {
@@ -128,7 +138,7 @@ export default function Studio() {
     return () => clearTimeout(later);
   }, [pot, step]);
 
-  const show = (next: Pot) => scene.current?.setClay(next);
+  const place = (next: Pot) => scene.current?.setClay(next);
 
   const go = (next: Step) => {
     if (burning || next === step) return;
@@ -148,7 +158,7 @@ export default function Studio() {
       return;
     }
     setStep(next);
-    show(next === "shape" ? { ...pot, handle: false } : pot);
+    place(next === "shape" ? { ...pot, handle: false } : pot);
     scene.current?.phase(next === "shape" ? "clay" : "raw");
   };
 
@@ -158,13 +168,13 @@ export default function Studio() {
     setPast((list) => list.slice(0, -1));
     latest.current = before;
     setPot(before);
-    show(step === "shape" ? { ...before, handle: false } : before);
+    place(step === "shape" ? { ...before, handle: false } : before);
   };
 
   const reshape = (clay: Clay) => {
     const next = { ...latest.current, height: clay.height, radii: clay.radii };
     change(next, false);
-    show({ ...next, handle: false });
+    place({ ...next, handle: false });
   };
 
   const startWith = ({ clay, handle = false }: (typeof STARTS)[number]) => {
@@ -183,11 +193,11 @@ export default function Studio() {
   const glaze = (some: Partial<Pot>) => {
     const next = { ...latest.current, ...some };
     change(next);
-    show(next);
+    place(next);
   };
 
   return (
-    <div className="studio">
+    <div className="studio" data-glaze={pot.glaze}>
       <div className="studio-stage">
         <canvas
           ref={canvas}
@@ -216,7 +226,7 @@ export default function Studio() {
             </div>
           </div>
         )}
-        <p className="readout" hidden={burning}>
+        <p className="readout text-(--text)" hidden={burning}>
           {sizeText(pot)}. {holdsText(pot)}.
         </p>
       </div>
@@ -239,12 +249,14 @@ export default function Studio() {
 
         {step === "shape" && (
           <>
-            <h1 className="text-4xl">Shape your own piece</h1>
-            <p className="mt-4">
+            <h1 className="studio-title" style={edge("Shape")}>
+              Shape your own piece
+            </h1>
+            <p className="mt-3">
               Drag the wall in or out. Pull the rim up to make it taller. No
               clay gets lost, so a pot that is squeezed has to grow.
             </p>
-            <fieldset className="mt-7">
+            <fieldset className="mt-5">
               <legend className="font-semibold">
                 Start with a lump or a shape
               </legend>
@@ -272,7 +284,7 @@ export default function Studio() {
                 ))}
               </div>
             </fieldset>
-            <div className="mt-7 grid gap-3">
+            <div className="mt-5 grid gap-2">
               <Measure
                 label="Height"
                 value={pot.height}
@@ -306,13 +318,13 @@ export default function Studio() {
                 />
               ))}
             </div>
-            <div className="mt-6 mb-6 flex items-center justify-between gap-4">
+            <div className="mt-4 mb-5 flex items-center justify-between gap-4">
               <label
                 className={`flex items-center gap-3 ${takesHandle(pot) ? "cursor-pointer" : "text-muted"}`}
               >
                 <input
                   type="checkbox"
-                  className="size-5 accent-leaf"
+                  className="size-5 accent-(--deep)"
                   checked={pot.handle}
                   disabled={!takesHandle(pot)}
                   onChange={(event) =>
@@ -345,12 +357,14 @@ export default function Studio() {
 
         {step === "glaze" && (
           <>
-            <h1 className="text-4xl">Dip it in a glaze</h1>
-            <p className="mt-4">
+            <h1 className="studio-title" style={edge("Dip")}>
+              Dip it in a glaze
+            </h1>
+            <p className="mt-3">
               Before the fire, glaze is a pale powder. The kiln brings out the
               colour you see in the samples.
             </p>
-            <div className="mt-8 mb-8 grid gap-8">
+            <div className="mt-6 mb-6 grid gap-7">
               <Swatches
                 legend="First glaze"
                 value={pot.glaze}
@@ -380,7 +394,7 @@ export default function Studio() {
                       dip: { glaze: pot.dip!.glaze, depth: depth / 100 },
                     };
                     change(next, false);
-                    show(next);
+                    place(next);
                   }}
                 />
               )}
@@ -458,22 +472,23 @@ function Measure({
 
 function Yours({ pot, burning }: { pot: Pot; burning: boolean }) {
   const [quantity, setQuantity] = useState(1);
-  const [message, setMessage] = useState("");
   const [copied, setCopied] = useState(false);
   const code = encodePot(pot);
 
   if (burning) {
     return (
       <div role="status">
-        <h1 className="text-4xl">In the kiln</h1>
-        <p className="mt-4">The powder melts into glass.</p>
+        <h1 className="studio-title" style={edge("In")}>
+          In the kiln
+        </h1>
+        <p className="mt-3">The powder melts into glass.</p>
       </div>
     );
   }
 
   const add = () => {
     updateCart({ type: "add", slug: OWN, colourId: code, quantity });
-    setMessage(`Added ${quantity} to your cart.`);
+    show("cart");
   };
 
   const download = async () => {
@@ -492,22 +507,27 @@ function Yours({ pot, burning }: { pot: Pot; burning: boolean }) {
 
   return (
     <>
-      <h1 className="text-4xl">Nobody else has this one</h1>
-      <p className="mt-4 text-2xl">{formatMoney(priceOf(pot))}</p>
-      <ul className="mt-6 divide-y divide-line border-y border-line">
+      <h1 className="studio-title" style={edge("Nobody")}>
+        Nobody else has this one
+      </h1>
+      <p className="mt-3 text-[1.375rem] font-[520] tracking-[-0.02em]">
+        {formatMoney(priceOf(pot))}
+      </p>
+      <ul className="mt-5 divide-y divide-line border-y border-line">
         {[
           glazeText(pot),
           sizeText(pot),
           holdsText(pot),
           `Weighs about ${weightText(pot)}`,
         ].map((text) => (
-          <li key={text} className="py-3">
+          <li key={text} className="py-2.5">
             {text}
           </li>
         ))}
       </ul>
-      <div className="mt-7 flex flex-wrap gap-4">
+      <div className="mt-6 flex gap-3">
         <Quantity
+          large
           name="your own piece"
           value={quantity}
           onChange={setQuantity}
@@ -516,20 +536,7 @@ function Yours({ pot, burning }: { pot: Pot; burning: boolean }) {
           Add to cart
         </button>
       </div>
-      <p role="status" className="mt-4 min-h-7">
-        {message && (
-          <>
-            {message}{" "}
-            <Link
-              href="/cart/"
-              className="font-semibold underline underline-offset-4"
-            >
-              Go to the cart
-            </Link>
-          </>
-        )}
-      </p>
-      <div className="mt-6 grid justify-items-start gap-2 pb-10">
+      <div className="mt-6 grid justify-items-start gap-2 pb-6">
         <button
           type="button"
           className="cursor-pointer underline underline-offset-4 hover:no-underline"

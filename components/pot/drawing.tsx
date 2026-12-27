@@ -44,7 +44,7 @@ export function PotDrawing({
       role="img"
       aria-label={label}
       aria-hidden={label === ""}
-      className="aspect-square w-full bg-wall"
+      className="aspect-square w-full bg-tint"
     >
       <defs>
         <linearGradient id={`${id}s`} x1="0" x2="1">

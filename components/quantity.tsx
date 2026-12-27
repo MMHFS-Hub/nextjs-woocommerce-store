@@ -6,18 +6,19 @@ type Props = {
   value: number;
   min?: number;
   name: string;
+  /** As high as the button next to it. */
+  large?: boolean;
   onChange: (value: number) => void;
 };
 
-const step =
-  "grid size-12 cursor-pointer place-items-center text-xl hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-30";
+export function Quantity({ value, min = 1, name, large, onChange }: Props) {
+  const step = `grid cursor-pointer place-items-center rounded-full text-lg leading-none hover:bg-ink/8 disabled:cursor-not-allowed disabled:opacity-30 ${large ? "size-[3.125rem]" : "size-9"}`;
 
-export function Quantity({ value, min = 1, name, onChange }: Props) {
   return (
     <div
       role="group"
       aria-label={`Quantity of ${name}`}
-      className="inline-flex items-center rounded-md border border-[#8d9284]"
+      className="inline-flex items-center rounded-full border border-[#949b97]"
     >
       <button
         type="button"
@@ -28,7 +29,7 @@ export function Quantity({ value, min = 1, name, onChange }: Props) {
       >
         −
       </button>
-      <output className="w-9 text-center font-semibold">{value}</output>
+      <output className="w-6 text-center font-semibold">{value}</output>
       <button
         type="button"
         aria-label="One more"

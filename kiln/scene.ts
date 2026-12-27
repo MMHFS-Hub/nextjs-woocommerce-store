@@ -1,17 +1,16 @@
 import { Raycaster, Vector2, Vector3 } from "three";
 import { radiusAt, type Pot } from "@/lib/pot/pot";
 import { press, pull } from "@/lib/pot/wheel";
+import type { View } from "@/lib/types";
 import { Stage, type Piece } from "./stage";
-
-/** The wall and the table of the shop. The page uses the same colour behind the canvas. */
-export const WALL = "#dbd5cc";
-export const TABLE = "#e8e1d7";
 
 export type Clay = Pick<Pot, "height" | "radii">;
 export type Phase = "clay" | "raw" | "fired";
 
 export type SceneOptions = {
   wheel: boolean;
+  /** The photo of the empty table, without its ending. */
+  plate: string;
   /** For people who asked for less movement. */
   still: boolean;
   /** How far away the camera stays from the clay at least, in millimetres. */
@@ -43,16 +42,31 @@ export function sizeOf(pieces: Piece[]) {
   return { high, wide };
 }
 
-/** The camera for a group of pieces. Photos and the live view share it. */
-export function viewOf(pieces: Piece[]) {
+/** The camera for pieces that were never photographed. */
+export function viewOf(pieces: Piece[]): View {
   const { high, wide } = sizeOf(pieces);
-  const size = Math.max(high * 1.06, wide * 2);
-  return {
-    high: high * 0.47,
-    far: size * 3.35 + 60,
-    // Flat things are looked at from higher up.
-    rise: clamp(0.52 - (high / (wide * 2)) * 0.27, 0.17, 0.46),
-  };
+  const size = Math.max(high * 1.05, wide * 2);
+  // Flat things are looked at from higher up.
+  const rise = clamp(30 - (high / (wide * 2)) * 15, 10, 36);
+  return { high: high * 0.47 + 6, far: size * 4.6 + 130, rise };
+}
+
+const RAD = Math.PI / 180;
+/** Half of what a photo shows from top to bottom, at a distance of one. */
+const PHOTO = 0.18;
+
+async function open(plate: string) {
+  const image = document.createElement("img");
+  for (const type of ["avif", "webp"]) {
+    image.src = `${plate}.${type}`;
+    try {
+      await image.decode();
+      return image;
+    } catch {
+      // Older browsers read the second one.
+    }
+  }
+  throw new Error(`No picture of ${plate}`);
 }
 
 type Tween = {
@@ -75,8 +89,8 @@ export class PotScene {
   private spin = 0;
   private speed: number;
   private speedGoal: number;
-  private turn = -0.35;
-  private turnGoal = -0.35;
+  private turn = 0;
+  private turnGoal = 0;
   private rise = 0.27;
   private riseGoal = 0.27;
   private far = 1000;
@@ -108,16 +122,17 @@ export class PotScene {
   private drag: { x: number; y: number; id: number } | null = null;
   /** Clay can be shaped with the hands at the moment. */
   open = true;
+  /** Done when the first picture can be shown. */
+  readonly ready: Promise<void>;
+  private plate = "";
+  private gone = false;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly options: SceneOptions,
   ) {
-    this.stage = new Stage(canvas, {
-      back: WALL,
-      table: TABLE,
-      wheel: options.wheel,
-    });
+    this.stage = new Stage(canvas, { wheel: options.wheel });
+    this.ready = this.setPlate(options.plate);
     this.speed = this.speedGoal = options.wheel && !options.still ? 6.4 : 0;
     this.listen();
     this.resize();
@@ -125,13 +140,29 @@ export class PotScene {
 
   // What is shown
 
-  setPieces(pieces: Piece[], { jump = false } = {}) {
+  /** Changes the paper under the pots. The new colour fades in. */
+  async setPlate(plate: string) {
+    if (plate === this.plate) return;
+    const first = !this.plate;
+    this.plate = plate;
+    const image = await open(plate);
+    if (this.plate !== plate || this.gone) return;
+    this.stage.setPlate(image);
+    this.wake();
+    if (first || this.options.still) return;
+    const { uPlateNow } = this.stage.uniforms;
+    uPlateNow.value = 0;
+    this.run(0.8, (t) => {
+      uPlateNow.value = ease(t);
+    });
+  }
+
+  setPieces(pieces: Piece[], { jump = false, view = viewOf(pieces) } = {}) {
     this.pieces = pieces;
     this.clay = null;
-    const view = viewOf(pieces);
     this.farGoal = view.far;
     this.highGoal = view.high;
-    this.riseGoal = view.rise;
+    this.riseGoal = view.rise * RAD;
     if (jump) {
       this.far = this.farGoal;
       this.high = this.highGoal;
@@ -142,30 +173,19 @@ export class PotScene {
   }
 
   /** New glazes run down from the rim, over the old ones. */
-  pour(pieces: Piece[]) {
+  pour(pieces: Piece[], view?: View) {
     const before = this.pieces;
     const same =
       before.length === pieces.length &&
       pieces.every(({ pot }, i) => pot.radii === before[i].pot.radii);
-    if (!same || this.options.still) return this.setPieces(pieces);
+    if (!same || this.options.still) return this.setPieces(pieces, { view });
+    const { uPour } = this.stage.uniforms;
     this.pieces = pieces;
-    this.run(0.95, (t) => {
-      const depth = ease(t) * 1.04;
-      this.stage.setPieces(
-        this.turned(
-          pieces.map((piece, i) =>
-            t >= 1
-              ? piece
-              : {
-                  ...piece,
-                  pot: {
-                    ...before[i].pot,
-                    dip: { glaze: piece.pot.glaze, depth },
-                  },
-                },
-          ),
-        ),
-      );
+    this.stage.keepSkins(before);
+    uPour.value = 0;
+    this.place();
+    this.run(1.1, (t) => {
+      uPour.value = t;
     });
   }
 
@@ -181,10 +201,10 @@ export class PotScene {
   private frameClay(jump: boolean) {
     const { high } = sizeOf(this.pieces);
     // The wheel stays about the same size. Tall pots make the camera step back.
-    const far = 760 + Math.max(0, high - 90) * 2.7;
+    const far = 860 + Math.max(0, high - 90) * 2.7;
     this.farGoal = Math.max(far, this.options.distance ?? 0);
-    this.highGoal = 30 + high * 0.42;
-    this.riseGoal = 0.3;
+    this.highGoal = 12 + high * 0.42;
+    this.riseGoal = 0.29;
     if (!jump) return;
     this.far = this.farGoal;
     this.high = this.highGoal;
@@ -228,14 +248,12 @@ export class PotScene {
     const { uniforms } = this.stage;
     const from = {
       fired: uniforms.uFired.value,
-      raw: uniforms.uRaw.value,
-      glazed: uniforms.uGlazed.value,
       wheel: uniforms.uWheel.value,
     };
     const to = {
-      clay: { fired: 0, raw: 1, glazed: 0, wheel: 1 },
-      raw: { fired: 1, raw: 1, glazed: 1, wheel: 1 },
-      fired: { fired: 1, raw: 0, glazed: 1, wheel: 0 },
+      clay: { fired: 0, wheel: 1 },
+      raw: { fired: 1, wheel: 1 },
+      fired: { fired: 1, wheel: 0 },
     }[next];
     this.open = next === "clay";
     this.speedGoal = this.options.still
@@ -248,12 +266,13 @@ export class PotScene {
     const set = (t: number) => {
       uniforms.uFired.value =
         from.fired + (to.fired - from.fired) * ease(clamp(t * 2.2, 0, 1));
-      uniforms.uRaw.value = from.raw + (to.raw - from.raw) * t;
-      uniforms.uGlazed.value =
-        from.glazed +
-        (to.glazed - from.glazed) * ease(clamp(t * 1.6 - 0.6, 0, 1));
       uniforms.uWheel.value = from.wheel + (to.wheel - from.wheel) * ease(t);
     };
+    if (next !== "clay") {
+      // The skin has to be painted before the clay turns into it.
+      uniforms.uFired.value = Math.max(from.fired, 0.001);
+      this.stage.setPowder(next === "raw");
+    }
     if (jump || this.options.still) set(1);
     else this.run(1.3, set);
     this.wake();
@@ -281,11 +300,10 @@ export class PotScene {
           uniforms.uHeat.value =
             ease(clamp((t - 0.1) / 0.34, 0, 1)) *
             (1 - ease(clamp((t - 0.52) / 0.36, 0, 1)));
-          if (t > 0.42) {
-            uniforms.uRaw.value = 0;
+          if (t > 0.42 && uniforms.uWheel.value) {
             uniforms.uFired.value = 1;
-            uniforms.uGlazed.value = 1;
             uniforms.uWheel.value = 0;
+            this.stage.setPowder(false);
           }
           if (t > 0.6) this.speedGoal = 0.22;
           const heat =
@@ -422,11 +440,13 @@ export class PotScene {
       Math.sin(this.spin * 1.02) * this.wobble,
     );
 
-    const narrow = Math.max(
-      1,
-      0.86 / (this.width / this.height) / (1 - this.free.y),
-    );
-    const far = this.far * narrow;
+    // The photo fills its frame, and the camera sees just as much of the table.
+    const shape = this.height / this.width;
+    const seen = this.options.wheel
+      ? PHOTO * Math.max(1, shape * 0.8)
+      : PHOTO * Math.min(1, shape / 1.25);
+    camera.fov = (Math.atan(seen) * 2) / RAD;
+    const { far } = this;
     camera.position.set(
       0,
       this.high + far * Math.sin(this.rise),
@@ -653,6 +673,7 @@ export class PotScene {
   }
 
   dispose() {
+    this.gone = true;
     cancelAnimationFrame(this.frame);
     for (const clean of this.cleanups) clean();
     this.stage.dispose();

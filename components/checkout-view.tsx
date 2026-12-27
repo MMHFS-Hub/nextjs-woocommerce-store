@@ -13,7 +13,7 @@ import {
   type CheckoutForm,
 } from "@/lib/checkout";
 import type { Product } from "@/lib/types";
-import { EmptyCart } from "./empty-cart";
+import { EmptyCart } from "./cart-view";
 import { OrderSummary } from "./order-summary";
 
 const INPUTS: Record<
@@ -76,14 +76,16 @@ export function CheckoutView({ products }: { products: Product[] }) {
   }
 
   return (
-    <div className="mt-10 grid items-start gap-12 lg:grid-cols-[1.6fr_1fr] lg:gap-20">
+    <div className="columns-shop">
       <form
         id="checkout"
         noValidate
         onSubmit={placeOrder}
-        className="grid gap-5 sm:grid-cols-2"
+        className="grid gap-x-4 gap-y-4 border-t border-ink pt-6 sm:grid-cols-2"
       >
-        <h2 className="text-2xl sm:col-span-2">Where should we deliver?</h2>
+        <h2 className="text-2xl font-[520] tracking-[-0.02em] sm:col-span-2">
+          Where should it go?
+        </h2>
 
         {CHECKOUT_FIELDS.map((field) => {
           const { label, autoComplete, type = "text", half } = INPUTS[field];
@@ -91,7 +93,7 @@ export function CheckoutView({ products }: { products: Product[] }) {
 
           return (
             <div key={field} className={half ? undefined : "sm:col-span-2"}>
-              <label htmlFor={field} className="mb-1.5 block font-semibold">
+              <label htmlFor={field} className="mb-1.5 block font-medium">
                 {label}
               </label>
               <input
@@ -104,7 +106,7 @@ export function CheckoutView({ products }: { products: Product[] }) {
                 className="field"
               />
               {error && (
-                <p id={`${field}-error`} className="mt-1.5 text-rust">
+                <p id={`${field}-error`} className="mt-1.5 text-alarm">
                   {error}
                 </p>
               )}
@@ -117,7 +119,7 @@ export function CheckoutView({ products }: { products: Product[] }) {
         <button type="submit" form="checkout" className="button mt-6 w-full">
           Place demo order
         </button>
-        <p className="mt-4 text-muted">
+        <p className="small mt-4">
           This is a demo. No payment is taken, and your details stay in this
           browser.
         </p>

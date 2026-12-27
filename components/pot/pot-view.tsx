@@ -1,15 +1,14 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { cm } from "@/lib/pot/own";
 import { radiusAt } from "@/lib/pot/pot";
-import type { Piece } from "@/lib/types";
+import type { Piece, View } from "@/lib/types";
 import type { PotScene } from "@/kiln/scene";
+import { Photo } from "../photo";
 
 type Sizes = { high: Line; wide: Line } | null;
 type Line = { from: [number, number]; to: [number, number]; text: string };
-
-const cm = (mm: number) => `${Math.round(mm / 10)} cm`;
 
 /** Two measuring lines beside the pieces, as the camera sees them. */
 function measure(scene: PotScene, pieces: Piece[]): Sizes {
@@ -25,7 +24,8 @@ function measure(scene: PotScene, pieces: Piece[]): Sizes {
     low = Math.min(low, at[0] - r);
     high = Math.max(high, at[0] + r);
   }
-  const beside = high + Math.max(16, tall * 0.1);
+  const held = pieces.some(({ pot }) => pot.handle) ? tall * 0.36 : 0;
+  const beside = high + held + Math.max(16, tall * 0.1);
   const [x0, y0] = scene.project(beside, 0, 0);
   const [x1, y1] = scene.project(beside, tall, 0);
   const front = Math.max(...pieces.map(({ pot }) => pot.radii[0])) + 14;
@@ -74,24 +74,26 @@ export function PotView({
   image,
   alt,
   pieces,
+  view,
 }: {
   image: string;
   alt: string;
   pieces?: Piece[];
+  view?: View;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<PotScene | null>(null);
   const [ready, setReady] = useState(false);
   const [sizes, setSizes] = useState<Sizes>(null);
   const [turned, setTurned] = useState(false);
-  const shown = useRef(pieces);
+  const shown = useRef({ pieces, view, plate: `${image}-plate` });
 
   useEffect(() => {
     if (!pieces) return;
     let gone = false;
     let made: PotScene | null = null;
     void import("@/kiln/scene")
-      .then(({ PotScene }) => {
+      .then(async ({ PotScene }) => {
         if (gone || !canvas.current) return;
         const still = window.matchMedia(
           "(prefers-reduced-motion: reduce)",
@@ -99,12 +101,17 @@ export function PotView({
         made = new PotScene(canvas.current, {
           wheel: false,
           still,
+          plate: shown.current.plate,
           onTouch: () => {
             setTurned(true);
             setSizes(null);
           },
         });
-        made.setPieces(shown.current ?? pieces, { jump: true });
+        await made.ready;
+        if (gone) return;
+        const now = shown.current;
+        made.setPieces(now.pieces ?? pieces, { jump: true, view: now.view });
+        void made.setPlate(now.plate);
         // Let the shadow settle before the picture is replaced.
         for (let i = 0; i < 6; i++) made.step(0.016);
         made.start();
@@ -122,10 +129,11 @@ export function PotView({
   }, []);
 
   useEffect(() => {
-    if (!pieces || shown.current === pieces) return;
-    shown.current = pieces;
-    scene.current?.pour(pieces);
-  }, [pieces]);
+    if (!pieces || shown.current.pieces === pieces) return;
+    shown.current = { pieces, view, plate: `${image}-plate` };
+    scene.current?.pour(pieces, view);
+    void scene.current?.setPlate(shown.current.plate);
+  }, [pieces, view, image]);
 
   const showSizes = () => {
     if (!scene.current || !pieces) return;
@@ -133,13 +141,13 @@ export function PotView({
   };
 
   return (
-    <div className="relative aspect-square w-full overflow-hidden bg-wall">
-      <Image
+    <div className="relative overflow-hidden bg-(--face) text-(--text)">
+      <Photo
+        first
         src={image}
         alt={alt}
-        width={900}
-        height={900}
-        priority
+        width={1000}
+        height={1250}
         className="absolute inset-0 size-full object-cover"
       />
       {pieces && (
@@ -165,7 +173,7 @@ export function PotView({
           />
           {sizes && (
             <svg
-              className="pointer-events-none absolute inset-0 size-full text-ink"
+              className="pointer-events-none absolute inset-0 size-full"
               aria-hidden
             >
               <Measure {...sizes.high} upright />
@@ -173,7 +181,7 @@ export function PotView({
             </svg>
           )}
           {ready && (
-            <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-4 sm:p-5">
+            <div className="page absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 pb-5">
               <p
                 className={`transition-opacity duration-300 ${turned ? "opacity-0" : "opacity-100"}`}
               >

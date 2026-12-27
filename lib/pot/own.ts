@@ -6,7 +6,7 @@ import { grams, millilitres, priceOf, widthOf, type Pot } from "./pot";
 /** The "product" that customers make on the wheel. Its colour is the whole design. */
 export const OWN = "own-piece";
 
-const cm = (mm: number) =>
+export const cm = (mm: number) =>
   `${(mm / 10).toFixed(mm < 100 ? 1 : 0).replace(".0", "")} cm`;
 
 export function glazeText({ glaze, dip }: Pot) {
@@ -40,6 +40,7 @@ export function ownProduct(code: string): (Product & { pot: Pot }) | null {
     id: code,
     name: glazeText(pot),
     hex: glazeOf(pot.glaze).hex,
+    glaze: pot.glaze,
     image: "",
     pieces: [{ pot }],
   };

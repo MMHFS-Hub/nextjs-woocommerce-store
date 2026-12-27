@@ -1,5 +1,5 @@
-import Image from "next/image";
 import type { Pot } from "@/lib/pot/pot";
+import { Photo } from "./photo";
 import { PotDrawing } from "./pot/drawing";
 
 /** The picture of a piece in a cart. A customer's own piece has no photo, so it is drawn. */
@@ -14,12 +14,12 @@ export function LinePicture({
 }) {
   if (own) return <PotDrawing pot={own} label={name} />;
   return (
-    <Image
+    <Photo
       src={image}
       alt={name}
       width={256}
       height={256}
-      className="aspect-square w-full bg-wall object-cover"
+      className="aspect-square w-full bg-(--face) object-cover"
     />
   );
 }

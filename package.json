@@ -1,6 +1,6 @@
 {
   "name": "nextjs-woocommerce-store",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -10,7 +10,7 @@
     "format": "prettier --write ."
   },
   "dependencies": {
-    "@fontsource-variable/mona-sans": "^6.0.0",
+    "@fontsource-variable/host-grotesk": "^6.0.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -29,7 +29,7 @@
     "typescript": "^5",
     "vitest": "^5.1.2"
   },
-  "description": "Online store with live 3D pieces and a potter's wheel: customers shape, glaze and order their own. Next.js, three.js, WooCommerce.",
+  "description": "Stoneware store that customers can pour a glaze over: live 3D pieces that match their photos, and a potter's wheel for their own. Next.js, three.js, WooCommerce.",
   "author": "Muhammad Hammad",
   "license": "MIT"
 }

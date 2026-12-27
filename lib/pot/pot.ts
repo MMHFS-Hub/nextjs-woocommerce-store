@@ -119,8 +119,17 @@ export function wallArea(pot: Pick<Pot, "height" | "radii">) {
   return sum;
 }
 
+/** The hollow under the foot: how wide its ring is, and how deep it goes. */
+export const footRing = (foot: number, height: number) => ({
+  ring: Math.min(9, foot * 0.22),
+  deep: Math.min(3.2, height * 0.05),
+});
+
 export function grams(pot: Pot) {
-  const floor = Math.PI * pot.radii[0] ** 2 * FLOOR;
+  const [foot] = pot.radii;
+  const { ring, deep } = footRing(foot, pot.height);
+  const floor =
+    Math.PI * (foot ** 2 * FLOOR - Math.max(0, foot - ring - 1.5) ** 2 * deep);
   const handle = pot.handle ? 14_000 : 0;
   return Math.round(((wallArea(pot) * WALL + floor + handle) / 1000) * DENSITY);
 }

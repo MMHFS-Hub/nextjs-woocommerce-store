@@ -39,6 +39,7 @@ export function filterProducts(
       const text = [
         product.name,
         product.summary,
+        ...product.details,
         ...product.colours.map((colour) => colour.name),
       ]
         .join(" ")

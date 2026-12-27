@@ -2,7 +2,7 @@ import { asset } from "../asset";
 import { glazeOf, type GlazeId } from "../pot/glazes";
 import type { Pot } from "../pot/pot";
 import { scaled, SHAPES, type ShapeName } from "../pot/shapes";
-import type { Colour, Piece, Product } from "../types";
+import type { Colour, Piece, Product, View } from "../types";
 
 type Dip = [glaze: GlazeId, depth: number];
 
@@ -12,9 +12,32 @@ const pot = (shape: ShapeName, glaze: GlazeId, dip?: Dip, by = 1): Pot => ({
   dip: dip ? { glaze: dip[0], depth: dip[1] } : null,
 });
 
+/** How a piece was photographed: the camera, and how the first pot stood. */
+type Shot = { view: View; turn: number; seed: number };
+const shot = (
+  high: number,
+  far: number,
+  rise: number,
+  seed: number,
+  turn = 0,
+): Shot => ({ view: { high, far, rise }, seed, turn: -turn });
+
+const SHOTS = {
+  vase: shot(124, 1240, 11, 3, 0.6),
+  mug: shot(50, 740, 17, 5, 0.42),
+  jar: shot(92, 1140, 13, 8, 1),
+  bottle: shot(114, 1180, 11, 14, 2),
+  plate: shot(16, 1220, 36, 20, 0.4),
+  tea: shot(42, 790, 20, 11, 1),
+  planter: shot(86, 1140, 14, 41, 1),
+  dish: shot(32, 1260, 28, 45, 1),
+  bowls: shot(46, 960, 24, 50),
+  tumblers: shot(46, 900, 16, 60),
+};
+
 /** One colour of a product: its picture and the pieces for the 3D view. */
 const colour = (
-  product: string,
+  product: keyof typeof SHOTS,
   id: string,
   name: string,
   pieces: Piece[],
@@ -22,31 +45,50 @@ const colour = (
   id,
   name,
   hex: glazeOf(pieces[0].pot.glaze).hex,
-  image: asset(`/products/${product}-${id}.webp`),
+  glaze: pieces[0].pot.glaze,
+  image: asset(`/products/${product}-${id}`),
   pieces,
+  view: SHOTS[product].view,
 });
 
 const single = (
-  product: string,
+  product: keyof typeof SHOTS,
   shape: ShapeName,
   list: [GlazeId, string, Dip?][],
 ) =>
-  list.map(([glaze, name, dip]) =>
+  list.map(([glaze, name, dip], i) =>
     colour(product, dip ? `${glaze}-${dip[0]}` : glaze, name, [
-      { pot: pot(shape, glaze, dip), turn: shape === "mug" ? -0.35 : 0 },
+      {
+        pot: pot(shape, glaze, dip),
+        turn: SHOTS[product].turn,
+        seed: SHOTS[product].seed + i,
+      },
     ]),
   );
 
 /** Three bowls, one inside the other. */
-const nested = (glazes: [GlazeId, GlazeId, GlazeId]): Piece[] =>
+const nested = (seed: number, glazes: [GlazeId, GlazeId, GlazeId]): Piece[] =>
   [1, 0.83, 0.67].map((by, i) => ({
     pot: pot("bowl", glazes[i], undefined, by),
     lift: [0, 13, 25][i],
+    turn: i * -1.7,
+    seed: seed + i,
   }));
 
-const pair = (left: GlazeId, right: GlazeId, dip?: Dip): Piece[] => [
-  { pot: pot("tumbler", left, dip), at: [-49, 12] },
-  { pot: pot("tumbler", right, dip), at: [47, -14], turn: 2 },
+const pair = (
+  seed: number,
+  left: GlazeId,
+  right: GlazeId,
+  dip?: Dip,
+): Piece[] => [
+  { pot: pot("tumbler", left, dip), at: [-47, 14], turn: 0, seed },
+  { pot: pot("tumbler", right, dip), at: [47, -18], turn: -2, seed: seed + 1 },
+];
+
+/** The first colour of every piece was also photographed in use. */
+const withUse = (file: string, [first, ...rest]: Colour[]): Colour[] => [
+  { ...first, use: asset(`/products/${file}-use`) },
+  ...rest,
 ];
 
 /** Sample collection. Mitti is a made-up brand, and nothing here is for sale. */
@@ -58,15 +100,17 @@ export const sampleProducts: Product[] = [
     price: 64_00,
     summary: "A narrow neck that holds three stems upright, or one branch.",
     details: [
-      "24 cm high, 12 cm wide",
       "Glazed inside, so it holds water",
       "Fine iron specks: no two are the same",
     ],
-    colours: single("vase", "vase", [
-      ["olive", "Olive, dipped in chalk", ["chalk", 0.4]],
-      ["chalk", "Chalk"],
-      ["ink", "Ink"],
-    ]),
+    colours: withUse(
+      "vase",
+      single("vase", "vase", [
+        ["olive", "Olive, dipped in chalk", ["chalk", 0.4]],
+        ["chalk", "Chalk"],
+        ["ink", "Ink"],
+      ]),
+    ),
     inStock: true,
   },
   {
@@ -74,16 +118,87 @@ export const sampleProducts: Product[] = [
     name: "Large mug",
     category: "Mugs and cups",
     price: 28_00,
-    summary: "Holds 400 ml, with a handle that fits four fingers.",
+    summary: "A large morning mug, with a handle that fits four fingers.",
     details: [
-      "10 cm high, holds 400 ml",
       "Safe in the dishwasher and microwave",
       "Thick wall that keeps coffee hot",
     ],
-    colours: single("mug", "mug", [
-      ["olive", "Olive"],
-      ["chalk", "Chalk, dipped in rust", ["rust", 0.45]],
-      ["sea", "Sea"],
+    colours: withUse(
+      "mug",
+      single("mug", "mug", [
+        ["chalk", "Chalk, dipped in rust", ["rust", 0.45]],
+        ["olive", "Olive"],
+        ["sea", "Sea"],
+      ]),
+    ),
+    inStock: true,
+  },
+  {
+    slug: "moon-jar",
+    name: "Moon jar",
+    category: "Vases",
+    price: 88_00,
+    summary: "A round jar made of two halves, joined by hand.",
+    details: [
+      "Glazed inside, so it holds water",
+      "The deep glaze shows the window it stands at",
+    ],
+    colours: withUse(
+      "jar",
+      single("jar", "jar", [
+        ["ink", "Ink"],
+        ["chalk", "Chalk"],
+        ["sage", "Sage"],
+      ]),
+    ),
+    inStock: true,
+    lowStock: 3,
+  },
+  {
+    slug: "bottle-vase",
+    name: "Bottle vase",
+    category: "Vases",
+    price: 56_00,
+    summary: "A heavy base and a slim neck, for a single stem.",
+    details: [
+      "Glazed inside, so it holds water",
+      "Heavy enough to stay up with a long branch",
+    ],
+    colours: withUse(
+      "bottle",
+      single("bottle", "bottle", [
+        ["rust", "Rust"],
+        ["sea", "Sea, dipped in straw", ["straw", 0.42]],
+        ["chalk", "Chalk"],
+      ]),
+    ),
+    inStock: true,
+  },
+  {
+    slug: "tumblers",
+    name: "Tumblers, set of 2",
+    category: "Mugs and cups",
+    price: 34_00,
+    summary: "Two cups without handles, for water, tea or a small dessert.",
+    details: [
+      "9 cm high, each holds 260 ml",
+      "Safe in the dishwasher and microwave",
+      "Two glazes in every set",
+    ],
+    colours: withUse("tumblers", [
+      colour("tumblers", "petal", "Petal and rust", pair(60, "petal", "rust")),
+      colour(
+        "tumblers",
+        "straw",
+        "Straw and chalk",
+        pair(62, "straw", "chalk"),
+      ),
+      colour(
+        "tumblers",
+        "ink",
+        "Ink, dipped in sea",
+        pair(64, "ink", "ink", ["sea", 0.5]),
+      ),
     ]),
     inStock: true,
   },
@@ -98,70 +213,20 @@ export const sampleProducts: Product[] = [
       "Safe in the oven up to 220 °C",
       "Three matching glazes in every set",
     ],
-    colours: [
-      colour("bowls", "sage", "Sage mix", nested(["sage", "chalk", "straw"])),
-      colour("bowls", "ink", "Ink mix", nested(["ink", "sea", "chalk"])),
-      colour("bowls", "rust", "Rust mix", nested(["rust", "petal", "chalk"])),
-    ],
-    inStock: true,
-  },
-  {
-    slug: "moon-jar",
-    name: "Moon jar",
-    category: "Vases",
-    price: 88_00,
-    summary: "A round jar made of two halves, joined by hand.",
-    details: [
-      "18 cm high, 18 cm wide",
-      "Glazed inside, so it holds water",
-      "The deep glaze shows the window it stands at",
-    ],
-    colours: single("jar", "jar", [
-      ["ink", "Ink"],
-      ["chalk", "Chalk"],
-      ["sage", "Sage"],
-    ]),
-    inStock: true,
-    lowStock: 3,
-  },
-  {
-    slug: "tumblers",
-    name: "Tumblers, set of 2",
-    category: "Mugs and cups",
-    price: 34_00,
-    summary: "Two cups without handles, for water, tea or a small dessert.",
-    details: [
-      "9 cm high, each holds 250 ml",
-      "Safe in the dishwasher and microwave",
-      "Two glazes in every set",
-    ],
-    colours: [
-      colour("tumblers", "straw", "Straw and chalk", pair("straw", "chalk")),
+    colours: withUse("bowls", [
       colour(
-        "tumblers",
-        "ink",
-        "Ink, dipped in sea",
-        pair("ink", "ink", ["sea", 0.5]),
+        "bowls",
+        "sage",
+        "Sage mix",
+        nested(50, ["sage", "chalk", "straw"]),
       ),
-      colour("tumblers", "petal", "Petal and rust", pair("petal", "rust")),
-    ],
-    inStock: true,
-  },
-  {
-    slug: "bottle-vase",
-    name: "Bottle vase",
-    category: "Vases",
-    price: 56_00,
-    summary: "A heavy base and a slim neck, for a single stem.",
-    details: [
-      "22 cm high, 11 cm wide",
-      "Glazed inside, so it holds water",
-      "Heavy enough to stay up with a long branch",
-    ],
-    colours: single("bottle", "bottle", [
-      ["rust", "Rust"],
-      ["sea", "Sea, dipped in straw", ["straw", 0.42]],
-      ["chalk", "Chalk"],
+      colour("bowls", "ink", "Ink mix", nested(53, ["ink", "sea", "chalk"])),
+      colour(
+        "bowls",
+        "rust",
+        "Rust mix",
+        nested(56, ["rust", "petal", "chalk"]),
+      ),
     ]),
     inStock: true,
   },
@@ -172,15 +237,17 @@ export const sampleProducts: Product[] = [
     price: 38_00,
     summary: "Wide and flat, with an edge that keeps the sauce in.",
     details: [
-      "27 cm wide, 3 cm high",
       "Safe in the dishwasher and microwave",
       "Stacks without scratching",
     ],
-    colours: single("plate", "plate", [
-      ["petal", "Petal"],
-      ["chalk", "Chalk"],
-      ["ink", "Ink"],
-    ]),
+    colours: withUse(
+      "plate",
+      single("plate", "plate", [
+        ["sea", "Sea"],
+        ["petal", "Petal"],
+        ["chalk", "Chalk"],
+      ]),
+    ),
     inStock: true,
   },
   {
@@ -190,33 +257,17 @@ export const sampleProducts: Product[] = [
     price: 32_00,
     summary: "Held with two hands. Small enough for tea, wide enough for soup.",
     details: [
-      "8 cm high, 12 cm wide, holds 450 ml",
       "Safe in the dishwasher and microwave",
       "The bare foot shows the clay",
     ],
-    colours: single("tea", "teaBowl", [
-      ["straw", "Straw, dipped in ink", ["ink", 0.36]],
-      ["sage", "Sage"],
-      ["rust", "Rust"],
-    ]),
-    inStock: true,
-  },
-  {
-    slug: "serving-dish",
-    name: "Serving dish",
-    category: "Bowls and plates",
-    price: 78_00,
-    summary: "For a salad, a cake, or all the fruit of the week.",
-    details: [
-      "28 cm wide, 6 cm high",
-      "Safe in the oven up to 220 °C",
-      "Goes from the oven straight to the table",
-    ],
-    colours: single("dish", "dish", [
-      ["sea", "Sea"],
-      ["chalk", "Chalk, dipped in olive", ["olive", 0.3]],
-      ["rust", "Rust"],
-    ]),
+    colours: withUse(
+      "tea",
+      single("tea", "teaBowl", [
+        ["straw", "Straw, dipped in ink", ["ink", 0.36]],
+        ["sage", "Sage"],
+        ["rust", "Rust"],
+      ]),
+    ),
     inStock: true,
   },
   {
@@ -226,16 +277,35 @@ export const sampleProducts: Product[] = [
     price: 69_00,
     summary:
       "Room for a plant that wants to grow, with a strong rim to lift it.",
+    details: ["Fits a pot of 15 cm", "Glazed inside, so the shelf stays dry"],
+    colours: withUse(
+      "planter",
+      single("planter", "planter", [
+        ["olive", "Olive"],
+        ["sage", "Sage, dipped in chalk", ["chalk", 0.3]],
+        ["petal", "Petal"],
+      ]),
+    ),
+    inStock: true,
+  },
+  {
+    slug: "serving-dish",
+    name: "Serving dish",
+    category: "Bowls and plates",
+    price: 78_00,
+    summary: "For a salad, a cake, or all the fruit of the week.",
     details: [
-      "17 cm high, 18 cm wide",
-      "Fits a pot of 15 cm",
-      "Glazed inside, so the shelf stays dry",
+      "Safe in the oven up to 220 °C",
+      "Goes from the oven straight to the table",
     ],
-    colours: single("planter", "planter", [
-      ["sage", "Sage, dipped in chalk", ["chalk", 0.3]],
-      ["ink", "Ink"],
-      ["petal", "Petal"],
-    ]),
+    colours: withUse(
+      "dish",
+      single("dish", "dish", [
+        ["rust", "Rust"],
+        ["sea", "Sea"],
+        ["chalk", "Chalk, dipped in olive", ["olive", 0.3]],
+      ]),
+    ),
     inStock: true,
   },
 ];
