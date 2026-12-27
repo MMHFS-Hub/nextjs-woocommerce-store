@@ -8,21 +8,22 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="relative bg-clay">
+      {/* On very wide screens the picture stays at the right and fades out. */}
+      <section className="relative bg-linear-to-b from-[#c3bdab] from-60% to-[#d2cbbe] to-80%">
         <Image
           src={asset("/scenes/shelf.webp")}
           alt="Stoneware bowls, a mug and vases in white, green and rust on a pale table"
           width={2000}
           height={950}
           priority
-          className="h-[22rem] w-full object-cover object-right sm:h-[34rem] lg:h-[40rem]"
+          className="h-[22rem] w-full object-cover object-right sm:h-[28rem] lg:h-[min(47.5vw,40rem)] 2xl:ml-auto 2xl:w-auto 2xl:mask-l-from-70%"
         />
-        <div className="page inset-0 flex items-center bg-white pt-10 md:absolute md:bg-transparent md:pt-0">
-          <div className="max-w-md lg:max-w-xl">
+        <div className="page inset-0 flex items-center bg-white pt-10 lg:absolute lg:bg-transparent lg:pt-0">
+          <div className="max-w-xl lg:max-w-[36vw]">
             <h1 className="text-[clamp(2.5rem,5.4vw,4.75rem)]">
               Stoneware for everyday tables
             </h1>
-            <p className="mt-5 max-w-sm text-lg">
+            <p className="mt-5 max-w-sm text-lg lg:max-w-[min(26vw,24rem)]">
               Six pieces in earthy glazes, made to be used every day and washed
               in the dishwasher.
             </p>
