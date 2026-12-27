@@ -52,12 +52,8 @@ export default async function RootLayout({
         >
           Skip to the content
         </a>
-        <p className="page small flex h-9 items-center justify-between gap-6 bg-deep text-paper">
-          <span>Free delivery from {formatMoney(FREE_DELIVERY_FROM)}</span>
-          <span>
-            Demo store
-            <span className="max-sm:hidden">, nothing is really sold</span>
-          </span>
+        <p className="page small flex h-9 items-center justify-center bg-deep text-paper">
+          Free delivery from {formatMoney(FREE_DELIVERY_FROM)}
         </p>
         <SiteHeader shelves={shelves} />
         <main id="content" className="flex-1">
