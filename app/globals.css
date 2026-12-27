@@ -1128,9 +1128,10 @@ dialog {
   position: absolute;
   bottom: 4%;
   left: 50%;
-  width: 4.6em;
-  translate: -52%;
-  text-align: right;
+  width: 6em;
+  translate: -50%;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
   color: #ffd9a8;
   font-size: clamp(2.5rem, 6vw, 5rem);
   font-weight: 500;

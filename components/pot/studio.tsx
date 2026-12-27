@@ -67,6 +67,7 @@ export default function Studio() {
   const [step, setStep] = useState<Step>(begin.step);
   const [past, setPast] = useState<Pot[]>([]);
   const [burning, setBurning] = useState(false);
+  const [reached, setReached] = useState(0);
   const [failed, setFailed] = useState(false);
   const latest = useRef(pot);
 
@@ -144,12 +145,20 @@ export default function Studio() {
     if (burning || next === step) return;
     if (next === "yours") {
       setBurning(true);
+      setReached(0);
       setStep("yours");
+      let hottest = 0;
       const text = (value: number | null) => {
         const output = degrees.current;
         if (!output) return;
         output.dataset.shown = String(value !== null);
         if (value === null) return;
+        hottest = Math.max(hottest, value);
+        setReached(
+          FIRING.filter(({ from }) =>
+            from ? hottest > from - 1 : value < hottest - 40,
+          ).length,
+        );
         output.value = `${Math.round(value).toLocaleString("en-US")} °C`;
       };
       void (scene.current?.fire(text) ?? Promise.resolve()).then(() =>
@@ -412,7 +421,8 @@ export default function Studio() {
           </>
         )}
 
-        {step === "yours" && <Yours pot={pot} burning={burning} />}
+        {step === "yours" &&
+          (burning ? <Kiln reached={reached} /> : <Yours pot={pot} />)}
       </div>
     </div>
   );
@@ -470,21 +480,45 @@ function Measure({
   );
 }
 
-function Yours({ pot, burning }: { pot: Pot; burning: boolean }) {
+/** What happens to a pot in the fire, and from how many degrees on. */
+const FIRING = [
+  { from: 100, text: "The last water leaves the clay" },
+  { from: 600, text: "It can never be soft again" },
+  { from: 1000, text: "It glows, and its grains grow together" },
+  { from: 1240, text: "The powder melts into glass" },
+  { from: 0, text: "The door stays shut for a whole day" },
+];
+
+function Kiln({ reached }: { reached: number }) {
+  return (
+    <>
+      <h1 className="studio-title" style={edge("In")} role="status">
+        In the kiln
+      </h1>
+      <p className="mt-3">
+        A real kiln needs two days for this. Here it takes four seconds.
+      </p>
+      <ol className="mt-6 divide-y divide-line border-y border-line">
+        {FIRING.map(({ from, text }, i) => (
+          <li
+            key={text}
+            className={`grid grid-cols-[5.5rem_1fr] py-4 transition-opacity duration-300 ${i < reached ? "" : "opacity-35"}`}
+          >
+            <span className="font-semibold">
+              {from ? `${from.toLocaleString("en-US")}\u00a0°C` : "Cooling"}
+            </span>
+            {text}
+          </li>
+        ))}
+      </ol>
+    </>
+  );
+}
+
+function Yours({ pot }: { pot: Pot }) {
   const [quantity, setQuantity] = useState(1);
   const [copied, setCopied] = useState(false);
   const code = encodePot(pot);
-
-  if (burning) {
-    return (
-      <div role="status">
-        <h1 className="studio-title" style={edge("In")}>
-          In the kiln
-        </h1>
-        <p className="mt-3">The powder melts into glass.</p>
-      </div>
-    );
-  }
 
   const add = () => {
     updateCart({ type: "add", slug: OWN, colourId: code, quantity });
