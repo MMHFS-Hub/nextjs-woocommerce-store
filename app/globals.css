@@ -227,6 +227,9 @@
   position: sticky;
   bottom: 0;
   z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
   margin: auto calc(-1 * var(--side)) 0;
   padding: 1rem var(--side) 1.25rem;
   border-top: 1px solid var(--color-line);

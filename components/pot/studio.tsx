@@ -331,9 +331,10 @@ export default function Studio() {
               </button>
             </div>
             <div className="studio-next">
+              <Price pot={pot} />
               <button
                 type="button"
-                className="button w-full"
+                className="button flex-1"
                 onClick={() => go("glaze")}
               >
                 Choose the glaze
@@ -385,9 +386,10 @@ export default function Studio() {
               )}
             </div>
             <div className="studio-next">
+              <Price pot={pot} />
               <button
                 type="button"
-                className="button w-full"
+                className="button flex-1"
                 onClick={() => go("yours")}
               >
                 Fire it at 1,240 °C
@@ -399,6 +401,16 @@ export default function Studio() {
         {step === "yours" && <Yours pot={pot} burning={burning} />}
       </div>
     </div>
+  );
+}
+
+/** Changes with every touch, so there is no surprise at the end. */
+function Price({ pot }: { pot: Pot }) {
+  return (
+    <p className="min-w-16 text-2xl">
+      <span className="sr-only">Price: </span>
+      {formatMoney(priceOf(pot))}
+    </p>
   );
 }
 
